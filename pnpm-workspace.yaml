@@ -2,6 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 
+networkConcurrency: 8
+fetchRetries: 5
+fetchTimeout: 600000
+
 publicHoistPattern:
   - next
 
@@ -13,7 +17,7 @@ allowBuilds:
 
 overrides:
   minimatch: ">=11.0.1"
-  fast-uri: 3.1.8
+  fast-uri: 3.1.9
   qs: 6.16.1
   # deepmerge: "4.3.1" no patch for it yet
   js-yaml: ">=4.3.2"
