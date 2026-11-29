@@ -18,9 +18,13 @@
     "typecheck": "turbo run typecheck",
     "types:check": "turbo run types:check",
     "package:check": "turbo run package:check",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "changeset publish",
     "ci:local": "pnpm install --frozen-lockfile && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && node -e \"if (!require('node:fs').existsSync('packages/sdk/dist')) process.exitCode = 1\" && pnpm --filter @lumierelabs/daraja package:check && pnpm audit --prod --audit-level moderate"
   },
   "devDependencies": {
+    "@changesets/cli": "^3.1.0",
     "prettier": "^3.10.1",
     "turbo": "^2.11.13"
   }
