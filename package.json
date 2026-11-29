@@ -18,14 +18,17 @@
     "typecheck": "turbo run typecheck",
     "types:check": "turbo run types:check",
     "package:check": "turbo run package:check",
-    "changeset": "changeset",
-    "version-packages": "changeset version",
-    "release": "changeset publish",
+    "release": "semantic-release",
+    "release:dry": "semantic-release --dry-run",
     "ci:local": "pnpm install --frozen-lockfile && pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && node -e \"if (!require('node:fs').existsSync('packages/sdk/dist')) process.exitCode = 1\" && pnpm --filter @lumierelabs/daraja package:check && pnpm audit --prod --audit-level moderate"
   },
   "devDependencies": {
-    "@changesets/cli": "^3.1.0",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@semantic-release/changelog": "^7.0.0",
+    "@semantic-release/git": "^11.0.1",
     "prettier": "^3.10.1",
+    "semantic-release": "^26.0.1",
     "turbo": "^2.11.13"
   }
 }
