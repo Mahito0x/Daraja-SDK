@@ -96,15 +96,29 @@ not original content by the maintainers. Keep these guidelines in mind:
 
 ## Commit messages and PRs
 
-- Use clear, descriptive commit messages. [Conventional Commits](https://www.conventionalcommits.org/)
-  (`fix:`, `feat:`, `docs:`, `chore:`) are preferred but not strictly
-  enforced.
+- Use [Conventional Commits](https://www.conventionalcommits.org/) for
+  commits and PR titles. CI validates both; use a breaking-change marker
+  (`feat(sdk)!:`) or a `BREAKING CHANGE:` footer for incompatible SDK changes.
 - Keep PRs focused. A PR that fixes a typo and refactors the auth manager at
   the same time is harder to review and more likely to get stuck.
 - Fill in the PR template if one exists, at minimum, describe what changed
   and why, and link the issue it addresses.
 - Be responsive to review feedback. PRs that go quiet for a long time may be
   closed and can always be reopened once you're ready to pick it back up.
+
+## Release process
+
+Develop on `develop` and open pull requests into `main`. Merging into `main`
+starts the release workflow, which verifies the workspace before releasing
+`@lumierelabs/daraja`. Semantic-release determines the version from Conventional
+Commits scoped to the SDK: `feat(sdk)` is minor, `fix(sdk)` and `perf(sdk)` are
+patch releases, and breaking `sdk` changes are major. Dependency update commits
+(`chore(deps...)`), `docs(README)`, and `revert(sdk)` are patch releases.
+Commits for other workspace packages do not trigger SDK releases.
+
+The workflow updates `packages/sdk/package.json`, maintains the root
+`CHANGELOG.md`, creates a `v*` Git tag and GitHub Release, and publishes to
+npm. Do not edit the SDK version manually or add Changesets entries.
 
 ## Reporting bugs
 
