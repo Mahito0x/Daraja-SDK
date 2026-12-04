@@ -10,7 +10,7 @@
         "releaseRules": [
           {
             "type": "*",
-            "release": false
+            "release": "patch"
           },
           {
             "breaking": true,
