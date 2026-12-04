@@ -1,3 +1,18 @@
+## [1.0.5](https://github.com/Mahito0x/Daraja-SDK/compare/v1.0.4...v1.0.5) (2026-12-04)
+
+### Maintenance
+
+* **deps-dev:** bump eslint from 9.39.5 to 10.15.0 ([d104def](https://github.com/Mahito0x/Daraja-SDK/commit/d104def978a29ae44cc23e076cd5350c3bf29843))
+* **deps-dev:** bump globals from 16.4.0 to 17.14.0 ([f02be0a](https://github.com/Mahito0x/Daraja-SDK/commit/f02be0a005abfc7d778782bd75784f10af9a3155))
+* **deps-dev:** bump the development-dependencies group across 1 directory with 4 updates ([3ef315f](https://github.com/Mahito0x/Daraja-SDK/commit/3ef315f3da6d4ad727a9f1136e00e0cf3aadbda3))
+* **deps-dev:** bump the development-dependencies group across 1 directory with 4 updates ([9381cca](https://github.com/Mahito0x/Daraja-SDK/commit/9381cca8c0ee739b7175a6f8a2bd248a088815c1))
+* **deps:** bump framer-motion from 13.1.1 to 14.14.0 ([fb0c70b](https://github.com/Mahito0x/Daraja-SDK/commit/fb0c70bf0736e669dc8f0875c7ed185d536e3e07))
+* **deps:** bump the production-dependencies group across 1 directory with 27 updates ([88a70a2](https://github.com/Mahito0x/Daraja-SDK/commit/88a70a2234a36be18f8bbdffa13e75c9abdc3c7c))
+* **deps:** bump the production-dependencies group with 7 updates ([8b454f9](https://github.com/Mahito0x/Daraja-SDK/commit/8b454f921fa010c15fa61cbc59097922c2660f49))
+* **deps:** update development dependencies and SDK configuration ([#56](https://github.com/Mahito0x/Daraja-SDK/issues/56)) ([ab810bd](https://github.com/Mahito0x/Daraja-SDK/commit/ab810bd3df355b58b6d1c7a30b3c8de71e6cfa29))
+* **release:** 1.0.0 [skip ci] ([d7857a1](https://github.com/Mahito0x/Daraja-SDK/commit/d7857a1f6e71486967c38384c8117566ccd27f3c))
+* update dependabot configuration and add publish workflow for npm ([0c13572](https://github.com/Mahito0x/Daraja-SDK/commit/0c1357292e56da23466b59ca611550b7ef3ce0e8))
+
 ## 1.0.0 (2026-12-04)
 
 ### Features
