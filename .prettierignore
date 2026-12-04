@@ -7,3 +7,4 @@ dist
 packages/sdk/.tmp-pack
 **/.tmp-pack
 pnpm-lock.yaml
+CHANGELOG.md
