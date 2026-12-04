@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Prepared package version to publish
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -69,6 +75,7 @@ jobs:
   release:
     name: Release and publish
     needs: verify
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -78,6 +85,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -106,7 +114,45 @@ jobs:
           node --version
           npm --version
 
+      - name: Verify release token
+        if: github.event_name == 'push'
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::Configure the RELEASE_TOKEN Actions secret so semantic-release can push Git notes."
+            exit 1
+          fi
+
       - name: Publish release
+        if: github.event_name == 'push'
         run: pnpm exec semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish prepared release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PACKAGE_NAME="$(node -p "require('./packages/sdk/package.json').name")"
+          PACKAGE_VERSION="$(node -p "require('./packages/sdk/package.json').version")"
+
+          if [ "$RELEASE_VERSION" != "$PACKAGE_VERSION" ]; then
+            echo "::error::Requested version $RELEASE_VERSION does not match package version $PACKAGE_VERSION."
+            exit 1
+          fi
+
+          if ! git show-ref --verify --quiet "refs/tags/v$RELEASE_VERSION"; then
+            echo "::error::Tag v$RELEASE_VERSION does not exist."
+            exit 1
+          fi
+
+          if npm view "$PACKAGE_NAME@$RELEASE_VERSION" version >/dev/null 2>&1; then
+            echo "::error::Version $RELEASE_VERSION is already published."
+            exit 1
+          fi
+
+          npm publish ./packages/sdk --access public
+          gh release create "v$RELEASE_VERSION" --verify-tag --generate-notes --title "v$RELEASE_VERSION"
