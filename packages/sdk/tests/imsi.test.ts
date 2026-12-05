@@ -70,6 +70,9 @@ describe("IMSIClient — checkV1", () => {
     expect(result.imsi).toBe("9233817055099406");
     expect(IMSIClient.wasRecentlySwapped(result)).toBe(true);
 
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "https://sandbox.safaricom.co.ke/imsi/v1/checkATI",
+    );
     const sentBody = JSON.parse(fetchMock.mock.calls[1][1].body);
     expect(sentBody).toEqual({ customerNumber: "254722000000" });
   });
@@ -142,6 +145,9 @@ describe("IMSIClient — checkV2", () => {
     });
 
     expect(result.imsi).toBe("5814906447239506");
+    expect(fetchMock.mock.calls[1][0]).toBe(
+      "https://sandbox.safaricom.co.ke/imsi-lookup/v1/checkATI",
+    );
     expect(
       (result as unknown as Record<string, unknown>).lastSwapDate,
     ).toBeUndefined();

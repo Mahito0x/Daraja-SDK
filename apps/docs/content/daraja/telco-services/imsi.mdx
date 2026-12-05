@@ -10,13 +10,23 @@ Returns the International Mobile Subscriber Identity (hashed) for a Safaricom nu
 
 **Endpoint**
 
-<Callout type="warn" title="Defect in the source material">
-  Safaricom's own documentation gives the endpoint as
-  `https://sandbox.safaricom.co.ke/{imsi_path_suffix}`, a URL with an unresolved
-  template placeholder still in it rather than an actual path. No working
-  sandbox path is given anywhere else on the page. This is reproduced exactly as
-  published, since substituting a guessed path here would misrepresent what
-  Safaricom actually documents.
+<Callout type="warn" title="Safaricom's static docs omit the path">
+  The published page shows
+  `https://sandbox.safaricom.co.ke/{imsi_path_suffix}` and does not document the
+  suffix. However, the official Daraja Simulator sends these `pathSuffix`
+  values when each version is selected:
+
+| Version | Simulator `pathSuffix`    |
+| ------- | ------------------------- |
+| IMSI V1 | `imsi/v1/checkATI`        |
+| IMSI V2 | `imsi-lookup/v1/checkATI` |
+
+The SDK sends POST requests to those simulator-observed routes; see the
+[SDK IMSI guide](/docs/sdk/endpoints/imsi). The V2 path notably contains
+`v1`, so use the captured value as-is rather than inferring a path from the
+version name. This is evidence of what the portal simulator calls, not an
+independent verification of direct sandbox or production requests.
+
 </Callout>
 
 ## Two versions
@@ -118,7 +128,11 @@ Standard HTTP status codes: `400`, `401`, `403`, `404`, `405`, `408`, `429`, `50
 
 **Daraja Simulator**: create a test app with the IMSI product attached.
 
-**Postman**: token from `https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials`, then call the endpoint above (once you have a resolved path; see the defect note under Endpoint).
+**Postman**: generate a token from
+`https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials`,
+then POST the request body to the simulator-observed V1 or V2 path above.
+Direct Postman requests may require the commercial IMSI product to be enabled
+for your app; the portal's static page does not document the path suffix.
 
 ## Go Live
 

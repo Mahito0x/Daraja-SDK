@@ -13,18 +13,21 @@ import { Callout } from "fumadocs-ui/components/callout";
 | `imsi.checkV1()` | Hashed IMSI + last SIM swap date + network registration date | Higher        |
 | `imsi.checkV2()` | Hashed IMSI only                                             | Lower         |
 
-<Callout
-  type="warn"
-  title="Paths are inferred, not confirmed in Safaricom's own docs"
->
-  Safaricom's Daraja documentation gives the IMSI endpoints' base URL as
-  `https://sandbox.safaricom.co.ke/{imsi_path_suffix}` and never fills in what `
-  {imsi_path_suffix}` actually is for either version a genuine gap in their
-  published reference. This SDK calls `/imsi/v1/getIMSI` and `/imsi/v2/getIMSI`,
-  following the same path shape as the (correctly documented) SIM Swap endpoint
-  at `/imsi/v2/checkATI`. This has worked reliably in practice, but treat it as
-  inferred rather than officially confirmed if you're auditing against
-  Safaricom's PDF spec line-by-line.
+<Callout type="info" title="Routes captured from the official simulator">
+  The Daraja portal simulator submitted these `pathSuffix` values:
+
+| Version | `pathSuffix`              |
+| ------- | ------------------------- |
+| V1      | `imsi/v1/checkATI`        |
+| V2      | `imsi-lookup/v1/checkATI` |
+
+The SDK sends POST requests to those exact paths. Note that V2's captured path
+still contains `v1`; do not normalize it to `/imsi/v2/...`. Safaricom's static
+IMSI page still shows the unresolved
+`https://sandbox.safaricom.co.ke/{imsi_path_suffix}` placeholder. The capture
+confirms the simulator's route values, but direct sandbox and production API
+calls have not been independently verified.
+
 </Callout>
 
 ## Shared request shape

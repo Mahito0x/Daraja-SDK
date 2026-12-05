@@ -12,7 +12,7 @@ Auto-caching OAuth tokens. Timezone-correct STK passwords, generated for you. Sa
 [![ci](https://shieldcn.dev/github/Mahito0x/Daraja-SDK/ci.svg?variant=outline&size=xs&split=true)](https://github.com/Mahito0x/Daraja-SDK/actions)
 [![dependencies](https://shieldcn.dev/badge/dependencies-0-neutral.svg?variant=branded&size=xs&split=true&logo=lu%3ABox)](./package.json)[![stars](https://shieldcn.dev/github/Mahito0x/Daraja-SDK/stars.svg?variant=branded&size=xs&split=true)](https://github.com/Mahito0x/Daraja-SDK)
 
-[Documentation](http://darajasdk.vercel.app/docs) · [Quickstart](http://darajasdk.vercel.app/docs/getting-started/quickstart) · [Report a Bug](https://github.com/Mahito0x/Daraja-SDK/issues) · [Request a Feature](https://github.com/Mahito0x/Daraja-SDK/issues)
+[Documentation](https://daraja.lumierelabs.xyz/docs/sdk) · [Quickstart](https://daraja.lumierelabs.xyz/docs/sdk/getting-started/quickstart) · [Report a Bug](https://github.com/Mahito0x/Daraja-SDK/issues) · [Request a Feature](https://github.com/Mahito0x/Daraja-SDK/issues)
 
 <br />
 
@@ -118,30 +118,40 @@ console.log(push.CheckoutRequestID);
 
 `Daraja(config)` validates your credentials synchronously malformed or placeholder keys throw immediately, before any request touches the network.
 
-Full walkthrough, including callback handling per framework: **[Quickstart Guide →](http://darajasdk.vercel.app/docs/getting-started/quickstart)**
+Full walkthrough, including callback handling per framework: **[Quickstart Guide →](https://daraja.lumierelabs.xyz/docs/sdk/getting-started/quickstart)**
 
 <br />
 
 ## Endpoints
 
-| Endpoint                      | Method(s)                                                    |      Status       |
-| ----------------------------- | ------------------------------------------------------------ | :---------------: |
-| **Authentication**            | `getAccessToken()` auto-caching, handled internally          |    ✅ Working     |
-| **M-Pesa Express (STK Push)** | `stkPush()`, `stkPushQuery()`                                |    ✅ Working     |
-| **C2B**                       | `c2b.registerUrl()`, `c2b.simulate()`                        | ⚠️ Upstream Issue |
-| **B2C Account Top Up**        | `b2cTopUp.topUp()`                                           |    ✅ Working     |
-| **B2B Hakikisha**             | `b2bHakikisha.query()`                                       |    ✅ Working     |
-| **Dynamic QR**                | `dynamicQR.generate()`                                       | ⚠️ Upstream Issue |
-| **Mobile Data Bundles**       | `dynamicOffers.fetchOffers()`, `purchase()`, `checkStatus()` | ⚠️ Upstream Issue |
-| **SIM Swap**                  | `swap.check()`                                               |    ✅ Working     |
-| **IMSI**                      | `imsi.checkV1()`, `imsi.checkV2()`                           |    ✅ Working     |
-| **Mobile Number Validation**  | `mobileNumberValidation.validate()`                          | ⚠️ Upstream Issue |
+| Endpoint                      | Method(s)                                                    |          Status           |
+| ----------------------------- | ------------------------------------------------------------ | :-----------------------: |
+| **Authentication**            | `getAccessToken()` auto-caching, handled internally          |        ✅ Working         |
+| **M-Pesa Express (STK Push)** | `stkPush()`, `stkPushQuery()`                                |        ✅ Working         |
+| **C2B**                       | `c2b.registerUrl()`, `c2b.simulate()`                        |     ⚠️ Upstream Issue     |
+| **B2C Account Top Up**        | `b2cTopUp.topUp()`                                           |        ✅ Working         |
+| **B2B Hakikisha**             | `b2bHakikisha.query()`                                       |        ✅ Working         |
+| **Dynamic QR**                | `dynamicQR.generate()`                                       |        ✅ Working         |
+| **Mobile Data Bundles**       | `dynamicOffers.fetchOffers()`, `purchase()`, `checkStatus()` |     ⚠️ Upstream Issue     |
+| **SIM Swap**                  | `swap.check()`                                               |        ✅ Working         |
+| **IMSI**                      | `imsi.checkV1()`, `imsi.checkV2()`                           | ⚠️ Direct Call Unverified |
+| **Mobile Number Validation**  | `mobileNumberValidation.validate()`                          |     ⚠️ Upstream Issue     |
 
-**⚠️ Upstream Issue** means the endpoint is implemented correctly against Safaricom's published spec, but Daraja's own sandbox for that endpoint is inconsistent (thin/rotating test data) that's a Safaricom-side limitation, not a bug in this SDK. See the [endpoint's own docs](http://darajasdk.vercel.app/docs/endpoints/dynamic-offers) for specifics.
+Against the bundled 47-operation Daraja OpenAPI spec, **15 operations match
+the SDK's HTTP method and path exactly**. The IMSI methods exist, but their
+paths follow the official simulator capture; the full route-by-route inventory
+is in the [Roadmap](#roadmap).
+
+**⚠️ Upstream Issue** means the endpoint is implemented correctly against Safaricom's published spec, but Daraja's own sandbox for that endpoint is inconsistent (thin/rotating test data) that's a Safaricom-side limitation, not a bug in this SDK. See the [endpoint's own docs](https://daraja.lumierelabs.xyz/docs/sdk/endpoints/dynamic-offers) for specifics.
+
+**⚠️ Direct Call Unverified** means the SDK uses the paths captured from
+Safaricom's official simulator (`/imsi/v1/checkATI` for V1 and
+`/imsi-lookup/v1/checkATI` for V2), but the SDK has not independently verified
+direct sandbox or production calls.
 
 > Looking for **Account Balance**, **Transaction Status**, **Reversal**, or a generic **B2C/B2B Payment Request**? They aren't implemented yet see [Roadmap](#roadmap) for the honest list instead of documentation for endpoints that would 404.
 
-Full request/response types, validation rules, and Safaricom-specific quirks for every endpoint: **[Endpoint Documentation →](http://darajasdk.vercel.app/docs/endpoints)**
+Full request/response types, validation rules, and Safaricom-specific quirks for every endpoint: **[SDK Documentation →](https://daraja.lumierelabs.xyz/docs/sdk)**
 
 <br />
 
@@ -151,10 +161,10 @@ First-class, copy-pasteable guides for wiring `@lumierelabs/daraja` (including w
 
 <table>
 <tr>
-<td align="center" width="140"><a href="http://darajasdk.vercel.app/docs/integrations/nextjs"><b>Next.js</b><br />App Router</a></td>
-<td align="center" width="140"><a href="http://darajasdk.vercel.app/docs/integrations/astro"><b>Astro</b><br />SSR</a></td>
-<td align="center" width="140"><a href="http://darajasdk.vercel.app/docs/integrations/remix"><b>Remix</b><br />React Router v7</a></td>
-<td align="center" width="140"><a href="http://darajasdk.vercel.app/docs/integrations/express"><b>Express</b><br />Node.js</a></td>
+<td align="center" width="140"><a href="https://daraja.lumierelabs.xyz/docs/sdk/integrations/nextjs"><b>Next.js</b><br />App Router</a></td>
+<td align="center" width="140"><a href="https://daraja.lumierelabs.xyz/docs/sdk/integrations/astro"><b>Astro</b><br />SSR</a></td>
+<td align="center" width="140"><a href="https://daraja.lumierelabs.xyz/docs/sdk/integrations/remix"><b>Remix</b><br />React Router v7</a></td>
+<td align="center" width="140"><a href="https://daraja.lumierelabs.xyz/docs/sdk/integrations/express"><b>Express</b><br />Node.js</a></td>
 </tr>
 </table>
 
@@ -191,7 +201,7 @@ class DarajaError extends Error {
 }
 ```
 
-`statusCode === 0` means the SDK caught a bad request shape before it ever left your machine. `statusCode > 0` means Daraja itself rejected the call. Full error code reference: **[Error Handling →](http://darajasdk.vercel.app/docs/core-concepts/error-handling)**
+`statusCode === 0` means the SDK caught a bad request shape before it ever left your machine. `statusCode > 0` means Daraja itself rejected the call. Full error code reference: **[Error Handling →](https://daraja.lumierelabs.xyz/docs/sdk/core-concepts/error-handling)**
 
 <br />
 
@@ -219,7 +229,7 @@ interface DarajaConfig {
 | `environment`    | `'sandbox' \| 'production'` | `'sandbox'` | `'production'` requires HTTPS on every callback URL.                   |
 | `timeout`        | `number`                    | `10000`     | Milliseconds before a request is aborted via `AbortController`.        |
 
-Full validation pipeline (placeholder detection, key/secret swap detection, sanitization): **[Configuration →](http://darajasdk.vercel.app/docs/getting-started/configuration)**
+Full validation pipeline (placeholder detection, key/secret swap detection, sanitization): **[Configuration →](https://daraja.lumierelabs.xyz/docs/sdk/getting-started/configuration)**
 
 <br />
 
@@ -241,7 +251,7 @@ Contributions closing any of these are very welcome see [Contributing](#contribu
 
 Full documentation every endpoint's exact TypeScript interfaces, framework integration guides, and a dedicated page on Safaricom's own API quirks lives at:
 
-[![Documentation](https://shieldcn.dev/badge/Read%20Docs-darajasdk.vercel.app/docs-00A651.svg?variant=outline&split=true&logo=lu%3ABookOpenText)](https://daraja.lumierelabs.xyz/docs)
+[![Documentation](https://shieldcn.dev/badge/Read%20Docs-daraja.lumierelabs.xyz-00A651.svg?variant=outline&split=true&logo=lu%3ABookOpenText)](https://daraja.lumierelabs.xyz/docs/sdk)
 
 <br />
 

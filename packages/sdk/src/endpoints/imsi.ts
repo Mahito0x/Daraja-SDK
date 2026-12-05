@@ -7,12 +7,10 @@ import type {
   IMSIWireRequest,
 } from "../types/imsi";
 
-// Safaricom's docs give the base URL as
-// "https://sandbox.safaricom.co.ke/{imsi_path_suffix}" and never fill in the
-// suffix. These paths follow the same shape as the SWAP endpoint
-// ("/imsi/v2/checkATI") but are NOT confirmed from the docs —
-const IMSI_V1_PATH = "/imsi/v1/getIMSI";
-const IMSI_V2_PATH = "/imsi/v2/getIMSI";
+// Captured from Safaricom's official simulator pathSuffix values. V2 uses a
+// distinct "imsi-lookup" prefix and still has "v1" in the path.
+const IMSI_V1_PATH = "/imsi/v1/checkATI";
+const IMSI_V2_PATH = "/imsi-lookup/v1/checkATI";
 
 /** Sentinel Daraja returns when the SIM has not been swapped in the last 3 months. */
 const NO_RECENT_SWAP_SENTINEL = "01-01-1900 00:00";

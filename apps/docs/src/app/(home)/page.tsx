@@ -371,7 +371,7 @@ function EndpointCoverage() {
       title: "Dynamic QR",
       description:
         "Generate scannable M-Pesa QR codes for merchant store checkouts.",
-      status: "upstream-issue",
+      status: "working",
       icon: QrCode,
     },
     {

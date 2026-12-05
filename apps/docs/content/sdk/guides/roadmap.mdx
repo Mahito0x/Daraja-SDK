@@ -1,34 +1,127 @@
 ---
 title: Roadmap & What's Not Here
-description: An honest list of Daraja functionality this SDK does not implement yet.
+description: Daraja API coverage in the SDK, including every operation not implemented yet.
 icon: MapPin
 ---
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-This page exists because it's worse to publish confident-looking documentation for a method that doesn't exist than to just say so plainly. Everything below is genuinely absent from `@lumierelabs/daraja`'s current source not renamed, not hiding under a different method name.
+This inventory compares the SDK's HTTP methods and paths with the 47 operations in
+the [bundled Daraja OpenAPI specification](/openapi/daraja-api.yaml). An operation
+counts as covered only when both its HTTP method and path match. The IMSI paths
+were taken from suffixes captured in Safaricom's official simulator. That confirms
+the simulator's routes, not that direct API calls work; the static official
+[IMSI documentation](https://developer.safaricom.co.ke/APIs/IMSI) still leaves
+`{imsi_path_suffix}` unresolved.
 
-<Callout type="error" title="Not implemented in the current version">
-  - **General B2C Payment Request** (`CommandID: "BusinessPayment"` /
-  `"SalaryPayment"` / `"PromotionPayment"` disbursing to a customer MSISDN)
-  what's actually shipped is [B2C Account Top
-  Up](/docs/sdk/endpoints/b2c-top-up), which moves funds between your own
-  organization's accounts, not out to a customer. - **General B2B Payment
-  Request** (moving money from your shortcode to another business's shortcode)
-  what's shipped is [B2B Hakikisha](/docs/sdk/endpoints/b2b-hakikisha), a
-  name/tariff *lookup* only. It doesn't move money. - **Account Balance**
-  (`CommandID: "AccountBalance"`) querying your own shortcode's available
-  balance. - **Transaction Status** (`CommandID: "TransactionStatusQuery"`)
-  checking the status of a previously initiated B2C/B2B transaction by
-  `TransactionID`. - **Reversal** (`CommandID: "TransactionReversal"`) reversing
-  a completed transaction.
+<Callout type="info" title="Coverage snapshot">
+  **15 operations match the bundled spec**, and **32 spec operations do not have
+  a matching SDK request**. The IMSI paths match the official simulator capture;
+  direct API execution remains unverified.
 </Callout>
 
-If your integration needs any of these today, you'll need to call Daraja directly for that specific flow (they follow the same OAuth Bearer pattern as everything else this SDK wraps see [Authentication](/docs/sdk/core-concepts/authentication) for the token lifecycle you'd replicate) or track the package's changelog for when they land.
+## Covered by the SDK (13 exact matches)
+
+| API area               | OpenAPI operation                                  | SDK entry point                                 |
+| ---------------------- | -------------------------------------------------- | ----------------------------------------------- |
+| Authentication         | `GET /oauth/v1/generate`                           | `getAccessToken()` (also fetched automatically) |
+| M-PESA Express         | `POST /mpesa/stkpush/v1/processrequest`            | `mpesaExpress.push()` / `stkPush()`             |
+| M-PESA Express         | `POST /mpesa/stkpushquery/v1/query`                | `mpesaExpress.query()` / `stkPushQuery()`       |
+| C2B                    | `POST /mpesa/c2b/v2/registerurl`                   | `c2b.registerUrl()`                             |
+| C2B                    | `POST /mpesa/c2b/v1/simulate`                      | `c2b.simulate()` (sandbox only)                 |
+| B2B                    | `POST /mpesa/b2b/v1/paymentrequest`                | `b2cTopUp.topUp()` (B2C account top-up command) |
+| B2B                    | `POST /sfcverify/v1/query/info`                    | `b2bHakikisha.query()`                          |
+| QR & Merchant Services | `POST /mpesa/qrcode/v1/generate`                   | `dynamicQR.generate()`                          |
+| Additional Products    | `POST /imsi/v2/checkATI`                           | `swap.check()`                                  |
+| Additional Products    | `POST /imsi/v1/checkATI`                           | `imsi.checkV1()`                                |
+| Additional Products    | `POST /imsi-lookup/v1/checkATI`                    | `imsi.checkV2()`                                |
+| Additional Products    | `POST /v1/KYC-validation/validateID`               | `mobileNumberValidation.validate()`             |
+| Additional Products    | `GET /v1/dynamic-offers/fetch`                     | `dynamicOffers.fetchOffers()`                   |
+| Additional Products    | `POST /v1/dynamic-offers/facebook-bundle/purchase` | `dynamicOffers.purchase()`                      |
+| Additional Products    | `GET /v2/bundles/get/status`                       | `dynamicOffers.checkStatus()`                   |
+
+## IMSI simulator paths
+
+The portal simulator sends these `pathSuffix` values:
+
+| Version | Simulator `pathSuffix`    |
+| ------- | ------------------------- |
+| V1      | `imsi/v1/checkATI`        |
+| V2      | `imsi-lookup/v1/checkATI` |
+
+Both routes now match the SDK and bundled spec. The official static
+documentation still shows an unresolved `{imsi_path_suffix}`; direct sandbox
+and production calls have not been independently verified.
+
+## Not implemented from the supplied spec (32 operations)
+
+### Customer to Business (C2B)
+
+| Operation                                                             | Notes                                      |
+| --------------------------------------------------------------------- | ------------------------------------------ |
+| `POST /c2b_hakikisha/v1/notify` — C2B Hakikisha account validation    |                                            |
+| `POST /pulltransactions/v1/register` — Register for Pull Transactions |                                            |
+| `POST /pulltransactions/v1/query` — Retrieve missed C2B transactions  | Spec limits the query to the last 48 hours |
+
+### Business to Customer (B2C)
+
+| Operation                                                                   | Notes                                                            |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `POST /mpesa/b2c/v3/paymentrequest` — B2C bulk disbursement                 | `BusinessPayment`, `SalaryPayment`, and `PromotionPayment` flows |
+| `POST /mpesa/b2c/hakikisha/v1/hakikisha` — B2C customer identity validation |                                                                  |
+
+### Business to Business (B2B)
+
+| Operation                                                                 | Notes |
+| ------------------------------------------------------------------------- | ----- |
+| `POST /v1/ussdpush/get-msisdn` — B2B Express Checkout (USSD Push to Till) |       |
+
+### Transaction Management
+
+| Operation                                                     | Notes                                                       |
+| ------------------------------------------------------------- | ----------------------------------------------------------- |
+| `POST /mpesa/transactionstatus/v1/query` — Transaction Status |                                                             |
+| `POST /mpesa/reversal/v1/request` — Transaction Reversal      | Safaricom's documentation limits eligible transaction types |
+| `POST /mpesa/accountbalance/v1/query` — Account Balance       |                                                             |
+
+### Additional Products
+
+| Operation                                                                                | Notes                                                            |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `POST /mpesa/b2b/v1/remittax` — Tax Remittance                                           | Requires a KRA-issued PRN                                        |
+| `POST /v1/billmanager-invoice/optin` — Bill Manager opt-in                               |                                                                  |
+| `POST /v1/billmanager-invoice/single-invoicing` — Send one e-invoice                     |                                                                  |
+| `POST /v1/billmanager-invoice/bulk-invoicing` — Send bulk e-invoices                     |                                                                  |
+| `POST /v1/billmanager-invoice/reconciliation` — Reconcile a bill payment                 |                                                                  |
+| `POST /v1/billmanager-invoice/cancel-single-invoice` — Cancel one invoice                |                                                                  |
+| `POST /v1/billmanager-invoice/cancel-bulk-invoices` — Cancel multiple invoices           |                                                                  |
+| `POST /v1/billmanager-invoice/change-optin-details` — Update opt-in details              |                                                                  |
+| `POST /v1/lipa/na/bonga/v2/api/v2/calculator/amount` — Calculate Bonga points conversion |                                                                  |
+| `POST /v1/lipa/na/bonga/v2/api/v1/merchant-redemptions/initiate` — Redeem Bonga points   |                                                                  |
+| `POST /registration/lookup/v1/checkATI` — Age on Network                                 | Commercial API                                                   |
+| `POST /standingorder/v1/createStandingOrderExternal` — M-Pesa Ratiba standing order      | Commercial API; production access may require a signed agreement |
+| `POST /simportal/v1/allsims` — List IoT SIMs                                             | IoT SIM-management APIs                                          |
+| `POST /simportal/v1/queryLifeCycleStatus` — Query IoT SIM lifecycle                      |                                                                  |
+| `POST /simportal/v1/querycustomerinfo` — Query IoT SIM/customer information              |                                                                  |
+| `POST /simportal/v1/simactivation` — Activate an IoT SIM                                 |                                                                  |
+| `POST /simportal/v1/getactivationtrends` — Get IoT SIM activation trends                 |                                                                  |
+| `POST /simportal/v1/renameasset` — Rename an IoT asset                                   |                                                                  |
+| `POST /simportal/v1/suspend_unsuspend_sub` — Suspend or unsuspend an IoT subscriber      |                                                                  |
+| `POST /simportal/v1/searchmessages` — Search IoT messages                                |                                                                  |
+| `POST /simportal/v1/filtermessages` — Filter IoT messages                                |                                                                  |
+| `POST /simportal/v1/deleteMessageThread` — Delete an IoT message thread                  |                                                                  |
+| `POST /simportal/v1/getallmessages` — List IoT messages                                  |                                                                  |
+
+## Related flows outside the supplied spec
+
+Generic B2B Pay Bill, Buy Goods, and To Pochi payment operations are not listed
+in the supplied OpenAPI file and are excluded from the 47-operation count. The
+SDK does not currently implement those payment flows either. B2B Hakikisha is
+only an organization lookup; it does not transfer money.
 
 ## What is implemented
 
-For contrast, everything documented elsewhere in these docs is real, tested, working code in the current version:
+The SDK's main client methods and guides cover:
 
 - [Authentication & token caching](/docs/sdk/core-concepts/authentication)
 - [M-Pesa Express STK Push & Query](/docs/sdk/endpoints/mpesa-express-stk-push)
@@ -38,14 +131,11 @@ For contrast, everything documented elsewhere in these docs is real, tested, wor
 - [Dynamic QR](/docs/sdk/endpoints/dynamic-qr)
 - [Dynamic Offers (mobile data bundles)](/docs/sdk/endpoints/dynamic-offers)
 - [SIM Swap](/docs/sdk/endpoints/sim-swap)
-- [IMSI](/docs/sdk/endpoints/imsi)
+- [IMSI](/docs/sdk/endpoints/imsi) (simulator routes noted above)
 - [Mobile Number Validation](/docs/sdk/endpoints/mobile-number-validation)
 
 <Callout type="info">
-  If you're contributing to `@lumierelabs/daraja` and want to close one of the
-  gaps above, the existing endpoint clients (particularly [B2C Account Top
-  Up](/docs/sdk/endpoints/b2c-top-up), which already handles the
-  `SecurityCredential`/Initiator pattern that Account Balance, Transaction
-  Status, and Reversal all also need) are the closest reference implementation
-  to follow for request validation style and error codes.
+  If you're contributing an endpoint, follow the existing client validation and
+  error-handling style. For current examples, see the [SDK source
+  endpoints](https://github.com/Mahito0x/Daraja-SDK/tree/main/packages/sdk/src/endpoints).
 </Callout>
