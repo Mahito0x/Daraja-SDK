@@ -201,7 +201,13 @@ const jsonLd = {
         "@type": "ImageObject",
         url: `${siteUrl}/logomark.svg`,
       },
-      sameAs: ["https://github.com/Lumiere-HQ", "https://x.com/LumiereLabsHQ"],
+      sameAs: [
+        "https://github.com/Mahito0x/Daraja-SDK",
+        "https://www.npmjs.com/package/@lumierelabs/daraja",
+        "https://github.com/Lumiere-HQ",
+        "https://x.com/LumiereLabsHQ",
+        "https://www.postman.com/lumierelabs/workspace/daraja-api/collection/54144665-cf401445-41d4-46d1-ac87-ee07a2b63566",
+      ],
     },
     {
       "@type": "WebSite",

@@ -30,36 +30,36 @@ const SAFARICOM_URL = "https://developer.safaricom.co.ke";
 
 const docsLinks = [
   { label: "Getting Started", href: "/docs" },
-  { label: "Installation", href: "/docs/getting-started/installation" },
-  { label: "Quickstart Guide", href: "/docs/getting-started/quickstart" },
-  { label: "Error Handling", href: "/docs/core-concepts/error-handling" },
+  { label: "Installation", href: "/docs/sdk/getting-started/installation" },
+  { label: "Quickstart Guide", href: "/docs/sdk/getting-started/quickstart" },
+  { label: "Error Handling", href: "/docs/sdk/core-concepts/error-handling" },
 ];
 
 const endpointLinks = [
   {
     label: "M-Pesa Express (STK)",
-    href: "/docs/endpoints/mpesa-express-stk-push",
+    href: "/docs/sdk/endpoints/mpesa-express-stk-push",
   },
-  { label: "C2B Payments", href: "/docs/endpoints/c2b" },
-  { label: "B2C Account Top Up", href: "/docs/endpoints/b2c-top-up" },
-  { label: "B2B Hakikisha", href: "/docs/endpoints/b2b-hakikisha" },
+  { label: "C2B Payments", href: "/docs/sdk/endpoints/c2b" },
+  { label: "B2C Account Top Up", href: "/docs/sdk/endpoints/b2c-top-up" },
+  { label: "B2B Hakikisha", href: "/docs/sdk/endpoints/b2b-hakikisha" },
 ];
 
 const integrationLinks = [
   {
     label: "Next.js App Router",
-    href: "/docs/integrations/nextjs",
+    href: "/docs/sdk/integrations/nextjs",
     icon: Nextjs,
   },
-  { label: "Astro", href: "/docs/integrations/astro", icon: Astro },
+  { label: "Astro", href: "/docs/sdk/integrations/astro", icon: Astro },
   {
     label: "Remix / React Router",
-    href: "/docs/integrations/remix",
+    href: "/docs/sdk/integrations/remix",
     icon: ReactRouter,
   },
   {
     label: "Express / Node.js",
-    href: "/docs/integrations/express",
+    href: "/docs/sdk/integrations/express",
     icon: Expressjs,
   },
 ];
@@ -78,7 +78,12 @@ const resourceLinks = [
     external: true,
     icon: KeyRound,
   },
-  { label: "API Changelog", href: "/docs/changelog", icon: GitCommit },
+  {
+    label: "Release Notes",
+    href: `${GITHUB_URL}/releases`,
+    external: true,
+    icon: GitCommit,
+  },
 ];
 
 const socialLinks = [
@@ -179,7 +184,7 @@ export default function Footer() {
 
               <div className="flex flex-wrap gap-3 pt-1">
                 <Link
-                  href="/docs/getting-started/installation"
+                  href="/docs/sdk/getting-started/installation"
                   aria-label="Get started with the Daraja SDK"
                   className="inline-flex h-9 items-center justify-center rounded-full border border-foreground bg-foreground px-5 text-xs font-semibold text-background transition-colors hover:bg-foreground/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                 >
