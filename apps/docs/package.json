@@ -43,7 +43,7 @@
     "flexsearch": "^0.8.212",
     "framer-motion": "^14.14.0",
     "fumadocs-core": "16.20.2",
-    "fumadocs-mdx": "15.6.5",
+    "fumadocs-mdx": "16.1.1",
     "fumadocs-openapi": "12.6.13",
     "fumadocs-ui": "npm:@fumadocs/base-ui@16.17.5",
     "gsap": "^3.15.1",
