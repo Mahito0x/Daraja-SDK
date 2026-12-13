@@ -26,6 +26,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   if (!page) notFound();
 
   const MDX = page.data.body;
+  const { toc } = await page.data.load();
   const markdownUrl = getPageMarkdownUrl(page).url;
 
   // Correct monorepo path mapping for apps/docs/content
@@ -38,7 +39,7 @@ export default async function Page(props: PageProps<"/docs/[[...slug]]">) {
   const issueUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}/issues/new?title=Issue+with+${encodeURIComponent(page.data.title)}&body=${encodeURIComponent(`**Page:** [${page.data.title}](https://daraja.lumierelabs.xyz/docs${page.url})\n\n**Issue:**\n\n<!-- Describe the problem with this page -->`)}&labels=documentation`;
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">
         {page.data.description}
