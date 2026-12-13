@@ -41,7 +41,7 @@
     "d3-shape": "^3.2.1",
     "date-fns": "^4.4.0",
     "flexsearch": "^0.8.212",
-    "framer-motion": "^14.14.0",
+    "framer-motion": "^15.0.2",
     "fumadocs-core": "16.20.2",
     "fumadocs-mdx": "16.1.1",
     "fumadocs-openapi": "12.6.13",
