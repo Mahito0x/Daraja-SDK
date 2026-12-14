@@ -1,0 +1,81 @@
+---
+title: C2B Hakikisha
+description: Validate incoming C2B account lookups with typed request and response helpers.
+icon: ShieldCheck
+---
+
+import { Callout } from "fumadocs-ui/components/callout";
+
+`POST /c2b_hakikisha/v1/notify` is Safaricom's C2B Hakikisha account validation
+endpoint. When a customer starts a C2B payment, Safaricom sends an account
+number and shortcode to the URL configured for your account; your application
+looks up the account name and responds with the result.
+
+<Callout type="warn" title="Your server hosts this endpoint">
+  Safaricom sends the request to your configured URL. Your application must
+  expose the route and implement the OAuth bearer-token flow Safaricom uses to
+  authenticate its request. The SDK supplies payload and response helpers; it
+  does not run an HTTP server or make this request outbound.
+</Callout>
+
+## Request and response types
+
+The public types are `C2BHakikishaRequest`, `C2BHakikishaResponse`, and
+`C2BHakikishaError`. The request body follows the bundled Daraja OpenAPI
+reference:
+
+```ts
+interface C2BHakikishaRequest {
+  requestId: string;
+  timestamp: string;
+  accountNumber: string;
+  shortcode: string;
+}
+
+interface C2BHakikishaResponse {
+  requestId: string;
+  timestamp: string | number;
+  accountName: string;
+  accountNumber: string;
+  shortcode: string;
+}
+```
+
+## Handle the callback
+
+`C2BHakikishaWebhook` validates the incoming body and builds a response that
+echoes `requestId`, `accountNumber`, and `shortcode`. Its success response uses
+the current ISO timestamp by default; pass a Unix timestamp or another
+timestamp string as the third argument to `createResponse` if preferred.
+
+```ts
+import { C2BHakikishaWebhook } from "@lumierelabs/daraja";
+
+async function handleHakikisha(rawBody: unknown) {
+  const request = C2BHakikishaWebhook.parseRequest(rawBody);
+  const accountName = await findAccountName(
+    request.shortcode,
+    request.accountNumber,
+  );
+
+  if (!accountName) {
+    return {
+      status: 400,
+      body: C2BHakikishaWebhook.createErrorResponse(
+        request.requestId,
+        "Invalid account number",
+      ),
+    };
+  }
+
+  return {
+    status: 200,
+    body: C2BHakikishaWebhook.createResponse(request, accountName),
+  };
+}
+```
+
+Expose this handler at `/c2b_hakikisha/v1/notify` in your server framework and
+apply the authentication flow required for the endpoint. A malformed body
+throws `DarajaError` with `INVALID_C2B_HAKIKISHA_REQUEST`; map that validation
+error to an appropriate HTTP response in your route.

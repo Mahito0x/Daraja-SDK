@@ -6,21 +6,22 @@ icon: MapPin
 
 import { Callout } from "fumadocs-ui/components/callout";
 
-This inventory compares the SDK's HTTP methods and paths with the 47 operations in
-the [bundled Daraja OpenAPI specification](/openapi/daraja-api.yaml). An operation
-counts as covered only when both its HTTP method and path match. The IMSI paths
+This inventory compares the SDK's direct HTTP methods and paths with the 47 operations in
+the [bundled Daraja OpenAPI specification](/openapi/daraja-api.yaml). Helpers for
+incoming endpoints are listed separately because your app exposes those routes. The IMSI paths
 were taken from suffixes captured in Safaricom's official simulator. That confirms
 the simulator's routes, not that direct API calls work; the static official
 [IMSI documentation](https://developer.safaricom.co.ke/APIs/IMSI) still leaves
 `{imsi_path_suffix}` unresolved.
 
 <Callout type="info" title="Coverage snapshot">
-  **15 operations match the bundled spec**, and **32 spec operations do not have
-  a matching SDK request**. The IMSI paths match the official simulator capture;
-  direct API execution remains unverified.
+  **15 direct API operations match the bundled spec**. The SDK also provides
+  helper support for **1 endpoint (C2B Hakikisha)**; the remaining **31
+  operations** have no SDK method or endpoint helper. The IMSI paths match the
+  official simulator capture; direct API execution remains unverified.
 </Callout>
 
-## Covered by the SDK (13 exact matches)
+## Covered by the SDK (15 direct API matches)
 
 | API area               | OpenAPI operation                                  | SDK entry point                                 |
 | ---------------------- | -------------------------------------------------- | ----------------------------------------------- |
@@ -53,13 +54,22 @@ Both routes now match the SDK and bundled spec. The official static
 documentation still shows an unresolved `{imsi_path_suffix}`; direct sandbox
 and production calls have not been independently verified.
 
-## Not implemented from the supplied spec (32 operations)
+## C2B Hakikisha
+
+| Operation                                                          | SDK support                                                                           |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| `POST /c2b_hakikisha/v1/notify` — C2B Hakikisha account validation | `C2BHakikishaWebhook` validates the request and shapes success/error response bodies. |
+
+Safaricom sends this notification to the URL configured for your account.
+Your app exposes the route and implements the OAuth bearer-token flow described in the
+[Daraja API reference](/docs/daraja/payments/c2b).
+
+## Not implemented from the supplied spec (31 operations)
 
 ### Customer to Business (C2B)
 
 | Operation                                                             | Notes                                      |
 | --------------------------------------------------------------------- | ------------------------------------------ |
-| `POST /c2b_hakikisha/v1/notify` — C2B Hakikisha account validation    |                                            |
 | `POST /pulltransactions/v1/register` — Register for Pull Transactions |                                            |
 | `POST /pulltransactions/v1/query` — Retrieve missed C2B transactions  | Spec limits the query to the last 48 hours |
 

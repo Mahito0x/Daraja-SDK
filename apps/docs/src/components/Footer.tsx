@@ -152,7 +152,7 @@ export default function Footer() {
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
 
       <div className="rounded-t-3xl border-t border-border/40 bg-background px-6 pt-16 dark:bg-black sm:px-10">
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto max-w-[min(100%,96rem)]">
           {/* Main Footer Grid */}
           <div className="grid grid-cols-1 gap-y-12 lg:grid-cols-12 lg:gap-8 lg:items-start">
             {/* Brand Column */}

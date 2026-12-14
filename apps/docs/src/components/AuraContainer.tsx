@@ -17,7 +17,11 @@ interface AuraContainerProps {
 export function AuraContainer({
   children,
   className,
-  colors = ["#9E7AFF", "#38bdf8", "#FF5C5C", "#FE8BBB"],
+  colors = [
+    "var(--primary)",
+    "color-mix(in oklab, var(--primary) 75%, var(--background))",
+    "var(--muted-foreground)",
+  ],
   glowRadius = 350,
 }: AuraContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -47,7 +51,7 @@ export function AuraContainer({
       onMouseLeave={handleMouseLeave}
       className={clsx(
         "relative rounded-3xl p-[1px] transition-colors duration-300",
-        "bg-zinc-200 dark:bg-zinc-800",
+        "bg-border",
         className,
       )}
       style={
@@ -58,7 +62,7 @@ export function AuraContainer({
         } as React.CSSProperties
       }
     >
-      <div className="h-full w-full rounded-[inherit] bg-white dark:bg-zinc-950">
+      <div className="h-full w-full rounded-[inherit] bg-background">
         {children}
       </div>
     </div>

@@ -4,6 +4,7 @@
   "pages": [
     "mpesa-express-stk-push",
     "c2b",
+    "c2b-hakikisha",
     "b2c-top-up",
     "b2b-hakikisha",
     "dynamic-qr",

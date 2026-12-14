@@ -1,11 +1,11 @@
-// components/install-command.tsx
 "use client";
 
-import { useState } from "react";
-import { cn } from "@/lib/utils";
-import { Pnpm, NPM, Yarn, Bun } from "./Icons";
-import { CopyButton } from "./Copy";
 import posthog from "posthog-js";
+import { useState } from "react";
+
+import { cn } from "@/lib/utils";
+import { CopyButton } from "./Copy";
+import { Bun, NPM, Pnpm, Yarn } from "./Icons";
 
 const isPostHogConfigured = Boolean(
   process.env.NODE_ENV !== "development" &&
@@ -61,11 +61,15 @@ export function InstallCommand(props: InstallCommandProps) {
   return (
     <div
       className={cn(
-        "flex w-full max-w-[280px] sm:max-w-[320px] mx-auto flex-col overflow-hidden rounded-xl border border-black/10 bg-white/70 shadow-[0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/70",
+        "mx-auto w-full max-w-md overflow-hidden rounded-2xl border border-border bg-card/80 text-left shadow-sm backdrop-blur-xl",
         props.className,
       )}
     >
-      <div className="flex items-center justify-between gap-1 p-1.5">
+      <div
+        role="tablist"
+        aria-label="Package manager"
+        className="grid grid-cols-4 gap-1 p-1.5"
+      >
         {PM_LIST.map((item) => {
           const Icon = item.icon;
           const isActive = pm === item.id;
@@ -73,6 +77,8 @@ export function InstallCommand(props: InstallCommandProps) {
             <button
               key={item.id}
               type="button"
+              role="tab"
+              aria-selected={isActive}
               onClick={() => {
                 setPm(item.id);
                 if (isPostHogConfigured) {
@@ -82,33 +88,43 @@ export function InstallCommand(props: InstallCommandProps) {
                 }
               }}
               className={cn(
-                "relative flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg py-1.5 text-xs font-medium transition-colors",
+                "flex h-9 min-w-0 items-center justify-center gap-1.5 rounded-lg px-1 text-xs font-medium transition-colors",
+                "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isActive
-                  ? "text-neutral-900 dark:text-white"
-                  : "text-neutral-500 hover:text-neutral-800 dark:text-neutral-500 dark:hover:text-neutral-300",
+                  ? "bg-muted text-foreground shadow-xs"
+                  : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
               )}
-              title={`Switch to ${item.label}`}
             >
-              {isActive && (
-                <span className="absolute inset-0 rounded-lg bg-black/[0.06] dark:bg-white/10" />
-              )}
-              <Icon className="relative h-3.5 w-3.5 shrink-0" />
-              <span className="relative">{item.label}</span>
+              <Icon className="size-3.5 shrink-0" />
+              <span className="truncate">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      <div className="h-px bg-black/10 dark:bg-white/10" />
+      <div className="h-px bg-border" />
 
-      <div className="flex h-11 items-center justify-between gap-2 bg-black/[0.03] px-3.5 dark:bg-black/50">
-        <div className="flex min-w-0 items-center gap-1.5 font-mono text-xs sm:text-sm text-neutral-800 dark:text-neutral-200">
-          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-            &gt;_
-          </span>
-          <span className="truncate">{command}</span>
-        </div>
-        <CopyButton content={command} className="shrink-0" variant="ghost" />
+      <div className="flex h-12 items-center gap-2.5 bg-muted/40 pl-4 pr-1.5">
+        <span
+          aria-hidden="true"
+          className="shrink-0 select-none font-mono text-[13px] font-semibold text-primary"
+        >
+          &gt;_
+        </span>
+
+        <code
+          tabIndex={0}
+          className="min-w-0 flex-1 select-all overflow-x-auto whitespace-nowrap text-left font-mono text-[13px] leading-none text-foreground [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
+        >
+          {command}
+        </code>
+
+        <CopyButton
+          content={command}
+          className="shrink-0"
+          variant="ghost"
+          aria-label="Copy install command"
+        />
       </div>
     </div>
   );

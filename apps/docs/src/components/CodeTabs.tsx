@@ -1,15 +1,22 @@
 "use client";
 
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+  type Transition,
+} from "motion/react";
 import * as React from "react";
-import { AnimatePresence, motion, type Transition } from "motion/react";
-import { useTheme } from "next-themes";
 
 import { CopyButton } from "@/components/Copy";
 import { cn } from "@/lib/utils";
 
+/* -------------------------------------------------------------------------- */
+/* Context                                                                    */
+/* -------------------------------------------------------------------------- */
+
 type TabsContextType = {
   activeValue: string;
-  handleValueChange: (value: string) => void;
 };
 
 const TabsContext = React.createContext<TabsContextType | undefined>(undefined);
@@ -17,10 +24,14 @@ const TabsContext = React.createContext<TabsContextType | undefined>(undefined);
 function useTabs() {
   const context = React.useContext(TabsContext);
   if (context === undefined) {
-    throw new Error("useContext must be used within TabsContext");
+    throw new Error("useTabs must be used within TabsContext");
   }
   return context;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Panels                                                                     */
+/* -------------------------------------------------------------------------- */
 
 type TabsContentProps = Omit<
   React.ComponentProps<typeof motion.div>,
@@ -40,9 +51,8 @@ function TabsContent({ value, children, style, ...props }: TabsContentProps) {
       data-slot="tabs-content"
       inert={!isActive}
       style={{ overflow: "hidden", ...style }}
-      initial={{ filter: "blur(0px)" }}
+      initial={false}
       animate={{ filter: isActive ? "blur(0px)" : "blur(4px)" }}
-      exit={{ filter: "blur(0px)" }}
       transition={{ type: "spring", stiffness: 200, damping: 25 }}
       {...props}
     >
@@ -50,6 +60,14 @@ function TabsContent({ value, children, style, ...props }: TabsContentProps) {
     </motion.div>
   );
 }
+
+const DEFAULT_SLIDE: Transition = {
+  type: "spring",
+  stiffness: 300,
+  damping: 30,
+  bounce: 0,
+  restDelta: 0.01,
+};
 
 type TabsContentsProps = Omit<
   React.ComponentProps<typeof motion.div>,
@@ -63,90 +81,39 @@ type TabsContentsProps = Omit<
 
 function TabsContents({
   children,
-  transition = {
-    type: "spring",
-    stiffness: 300,
-    damping: 30,
-    bounce: 0,
-    restDelta: 0.01,
-  },
+  transition = DEFAULT_SLIDE,
   fillHeight = false,
   className,
   ...props
 }: TabsContentsProps) {
   const { activeValue } = useTabs();
-  const childrenArray = React.Children.toArray(children);
-  const activeIndex = childrenArray.findIndex(
-    (child): child is React.ReactElement<{ value: string }> =>
-      React.isValidElement(child) &&
-      typeof child.props === "object" &&
-      child.props !== null &&
-      "value" in child.props &&
-      child.props.value === activeValue,
+  const items = React.Children.toArray(children);
+  const activeIndex = Math.max(
+    0,
+    items.findIndex(
+      (child) =>
+        React.isValidElement<{ value?: string }>(child) &&
+        child.props.value === activeValue,
+    ),
   );
 
-  const containerRef = React.useRef<HTMLDivElement | null>(null);
-  const itemRefs = React.useRef<Array<HTMLDivElement | null>>([]);
-  const [height, setHeight] = React.useState(0);
-  const roRef = React.useRef<ResizeObserver | null>(null);
+  const paneRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+  const [height, setHeight] = React.useState<number | null>(null);
 
-  const measure = React.useCallback((index: number) => {
-    const pane = itemRefs.current[index];
-    const container = containerRef.current;
-    if (!pane || !container) return 0;
-
-    const base = pane.getBoundingClientRect().height || 0;
-    const cs = getComputedStyle(container);
-    const isBorderBox = cs.boxSizing === "border-box";
-    const paddingY =
-      (parseFloat(cs.paddingTop || "0") || 0) +
-      (parseFloat(cs.paddingBottom || "0") || 0);
-    const borderY =
-      (parseFloat(cs.borderTopWidth || "0") || 0) +
-      (parseFloat(cs.borderBottomWidth || "0") || 0);
-
-    let total = base + (isBorderBox ? paddingY + borderY : 0);
-    const dpr =
-      typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-    total = Math.ceil(total * dpr) / dpr;
-
-    return total;
-  }, []);
-
-  React.useEffect(() => {
-    if (roRef.current) {
-      roRef.current.disconnect();
-      roRef.current = null;
-    }
-
-    const pane = itemRefs.current[activeIndex];
-    const container = containerRef.current;
-    if (!pane || !container) return;
-
-    setHeight(measure(activeIndex));
-
-    const ro = new ResizeObserver(() => {
-      const next = measure(activeIndex);
-      requestAnimationFrame(() => setHeight(next));
-    });
-
-    ro.observe(pane);
-    ro.observe(container);
-
-    roRef.current = ro;
-    return () => {
-      ro.disconnect();
-      roRef.current = null;
-    };
-  }, [activeIndex, childrenArray.length, measure]);
-
+  // Track the ACTIVE pane's own height, so the box fits each tab's code.
   React.useLayoutEffect(() => {
-    if (height === 0 && activeIndex >= 0) {
-      const next = measure(activeIndex);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (next !== 0) setHeight(next);
-    }
-  }, [activeIndex, height, measure]);
+    if (fillHeight) return;
+    const pane = paneRefs.current[activeIndex];
+    if (!pane) return;
+
+    const update = () =>
+      setHeight(Math.ceil(pane.getBoundingClientRect().height));
+    update();
+
+    const observer = new ResizeObserver(update);
+    observer.observe(pane);
+    return () => observer.disconnect();
+  }, [activeIndex, fillHeight, items.length]);
 
   if (fillHeight) {
     return (
@@ -155,14 +122,14 @@ function TabsContents({
         className={cn("h-full overflow-hidden", className)}
       >
         <motion.div
-          className="flex h-full -mx-2"
-          animate={{ x: activeIndex * -100 + "%" }}
+          className="-mx-2 flex h-full"
+          animate={{ x: `${activeIndex * -100}%` }}
           transition={transition}
         >
-          {childrenArray.map((child, index) => (
+          {items.map((child, index) => (
             <div
               key={index}
-              className="w-full h-full shrink-0 overflow-hidden px-2"
+              className="h-full w-full shrink-0 overflow-hidden px-2"
             >
               {child}
             </div>
@@ -174,26 +141,27 @@ function TabsContents({
 
   return (
     <motion.div
-      ref={containerRef}
       data-slot="tabs-contents"
       className={className}
       style={{ overflow: "hidden" }}
-      animate={{ height }}
+      initial={false}
+      animate={{ height: height ?? "auto" }}
       transition={transition}
       {...props}
     >
       <motion.div
-        className="flex -mx-2"
-        animate={{ x: activeIndex * -100 + "%" }}
+        // items-start: each pane keeps its OWN height instead of stretching to the tallest one.
+        className="-mx-2 flex items-start"
+        animate={{ x: `${activeIndex * -100}%` }}
         transition={transition}
       >
-        {childrenArray.map((child, index) => (
+        {items.map((child, index) => (
           <div
             key={index}
             ref={(element) => {
-              itemRefs.current[index] = element;
+              paneRefs.current[index] = element;
             }}
-            className="w-full shrink-0 px-2 h-full"
+            className="w-full shrink-0 px-2"
           >
             {child}
           </div>
@@ -202,6 +170,44 @@ function TabsContents({
     </motion.div>
   );
 }
+
+/* -------------------------------------------------------------------------- */
+/* Code pane                                                                  */
+/* -------------------------------------------------------------------------- */
+
+function CodePane({
+  html,
+  code,
+  fillHeight,
+}: {
+  html?: string;
+  code: string;
+  fillHeight: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "w-full overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-zinc-800 dark:text-zinc-200",
+        // Shiki emits both themes as CSS variables; the page's light/dark class picks one, no re-highlight needed.
+        "[&_.shiki_span]:[color:var(--shiki-light)] dark:[&_.shiki_span]:[color:var(--shiki-dark)]",
+        "[&_pre]:m-0 [&_pre]:w-max [&_pre]:min-w-full [&_pre]:!bg-transparent [&_code]:!bg-transparent [&_code]:border-none [&_code_.line]:!px-0",
+        fillHeight && "h-full overflow-y-auto",
+      )}
+    >
+      {html ? (
+        <div dangerouslySetInnerHTML={{ __html: html }} />
+      ) : (
+        <pre>
+          <code>{code}</code>
+        </pre>
+      )}
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* CodeTabs                                                                   */
+/* -------------------------------------------------------------------------- */
 
 type CodeEntry =
   string | { code: string; lang?: string; icon?: React.ReactNode };
@@ -242,6 +248,10 @@ function getEntryLang(entry: CodeEntry, fallback: string) {
   return typeof entry === "string" ? fallback : (entry.lang ?? fallback);
 }
 
+function getEntryIcon(entry: CodeEntry, fallback?: React.ReactNode) {
+  return (typeof entry === "string" ? undefined : entry.icon) ?? fallback;
+}
+
 function CodeTabs({
   codes,
   icons,
@@ -260,169 +270,184 @@ function CodeTabs({
   onCopiedChange,
   ...props
 }: CodeTabsProps) {
-  const { resolvedTheme } = useTheme();
-  const [highlightedCodes, setHighlightedCodes] = React.useState<Record<
+  const reduced = Boolean(useReducedMotion());
+  const uid = React.useId();
+  const tabRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+
+  const keys = Object.keys(codes);
+  const [internal, setInternal] = React.useState(
+    value ?? defaultValue ?? keys[0] ?? "",
+  );
+  const requested = value ?? internal;
+  const active = keys.includes(requested) ? requested : (keys[0] ?? "");
+
+  const [highlighted, setHighlighted] = React.useState<Record<
     string,
     string
   > | null>(null);
-  const [selectedCode, setSelectedCode] = React.useState<string>(
-    value ?? defaultValue ?? Object.keys(codes)[0] ?? "",
+
+  // A stable signature, so passing a fresh `codes` object each render doesn't re-run Shiki.
+  const signature = JSON.stringify(
+    Object.entries(codes).map(([key, entry]) => [
+      key,
+      getEntryCode(entry),
+      getEntryLang(entry, lang),
+    ]),
   );
-  const highlightId = React.useId();
-  const highlightTransition: Transition = {
-    type: "spring",
-    stiffness: 200,
-    damping: 25,
-  };
 
   React.useEffect(() => {
-    async function loadHighlightedCode() {
+    let cancelled = false;
+
+    async function run() {
       try {
         const { codeToHtml } = await import("shiki");
-        const newHighlightedCodes: Record<string, string> = {};
-
-        for (const [key, entry] of Object.entries(codes)) {
-          const highlighted = await codeToHtml(getEntryCode(entry), {
-            lang: getEntryLang(entry, lang),
-            themes: {
-              light: themes.light,
-              dark: themes.dark,
-            },
-            defaultColor: resolvedTheme === "dark" ? "dark" : "light",
-          });
-
-          newHighlightedCodes[key] = highlighted;
-        }
-
-        setHighlightedCodes(newHighlightedCodes);
+        const entries = JSON.parse(signature) as [string, string, string][];
+        const results = await Promise.all(
+          entries.map(async ([key, code, language]) => {
+            const html = await codeToHtml(code, {
+              lang: language,
+              themes: { light: themes.light, dark: themes.dark },
+              defaultColor: false,
+            });
+            return [key, html] as const;
+          }),
+        );
+        if (!cancelled) setHighlighted(Object.fromEntries(results));
       } catch (error) {
         console.error("Error highlighting codes", error);
-        const fallback: Record<string, string> = {};
-        for (const [key, entry] of Object.entries(codes)) {
-          fallback[key] = getEntryCode(entry);
-        }
-        setHighlightedCodes(fallback);
+        if (!cancelled) setHighlighted({});
       }
     }
 
-    loadHighlightedCode();
-  }, [resolvedTheme, lang, themes.light, themes.dark, codes]);
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [signature, themes.light, themes.dark]);
 
-  const handleValueChange = (nextValue: string) => {
-    setSelectedCode(nextValue);
-    onValueChange?.(nextValue);
+  const select = (next: string) => {
+    if (value === undefined) setInternal(next);
+    onValueChange?.(next);
+    // Keep the chosen tab visible when the tab row scrolls sideways.
+    tabRefs.current[keys.indexOf(next)]?.scrollIntoView({
+      inline: "nearest",
+      block: "nearest",
+      behavior: reduced ? "auto" : "smooth",
+    });
+  };
+
+  const onTabKeyDown = (event: React.KeyboardEvent) => {
+    const current = keys.indexOf(active);
+    let next = -1;
+    if (event.key === "ArrowRight") next = (current + 1) % keys.length;
+    else if (event.key === "ArrowLeft")
+      next = (current - 1 + keys.length) % keys.length;
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = keys.length - 1;
+    if (next < 0) return;
+    event.preventDefault();
+    select(keys[next]!);
+    tabRefs.current[next]?.focus();
   };
 
   const hasHeader = showFileNames || copyButton;
+  const activeEntry = codes[active];
 
   return (
-    <TabsContext.Provider
-      value={{ activeValue: selectedCode, handleValueChange }}
-    >
+    <TabsContext.Provider value={{ activeValue: active }}>
       <div
         data-slot="install-tabs"
         className={cn(
-          "w-full gap-0 bg-zinc-50 dark:bg-black rounded-xl border border-zinc-200 dark:border-zinc-800 overflow-hidden",
-          fillHeight && "h-full flex flex-col",
+          "w-full min-w-0 max-w-full gap-0 overflow-hidden rounded-xl border border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-black",
+          fillHeight && "flex h-full flex-col",
           className,
         )}
         {...props}
       >
         {hasHeader && (
           <div
-            role={showFileNames ? "tablist" : undefined}
             data-slot="install-tabs-list"
-            className={cn(
-              "w-full relative flex items-center h-10 bg-zinc-100 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 text-current py-0 px-4",
-              showFileNames ? "justify-between" : "justify-end",
-            )}
+            className="relative flex h-10 w-full items-stretch border-b border-zinc-200 bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900"
           >
             {showFileNames && (
-              <div className="flex gap-x-3 h-full">
-                {highlightedCodes &&
-                  Object.keys(highlightedCodes).map((code) => (
-                    <div
-                      key={code}
-                      data-slot="motion-highlight-item-container"
-                      data-active={selectedCode === code ? "true" : "false"}
-                      aria-selected={selectedCode === code}
-                      data-disabled={false}
-                      data-value={code}
-                      data-highlight="true"
-                      className="relative flex items-center justify-center"
+              <div
+                role="tablist"
+                aria-label="Code examples"
+                onKeyDown={onTabKeyDown}
+                // min-w-0 + flex-1 + overflow-x-auto: long tab names scroll instead of colliding with the copy button.
+                className="flex min-w-0 flex-1 items-stretch gap-x-4 overflow-x-auto overflow-y-hidden px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {keys.map((key, index) => {
+                  const isActive = key === active;
+                  const icon = getEntryIcon(codes[key]!, icons?.[key]);
+                  return (
+                    <button
+                      key={key}
+                      ref={(element) => {
+                        tabRefs.current[index] = element;
+                      }}
+                      type="button"
+                      role="tab"
+                      id={`${uid}-tab-${index}`}
+                      aria-selected={isActive}
+                      aria-controls={`${uid}-panel-${index}`}
+                      tabIndex={isActive ? 0 : -1}
+                      data-slot="tabs-trigger"
+                      data-state={isActive ? "active" : "inactive"}
+                      onClick={() => select(key)}
+                      className={cn(
+                        "relative flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 sm:text-sm",
+                        isActive
+                          ? "text-zinc-950 dark:text-white"
+                          : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200",
+                      )}
                     >
-                      <AnimatePresence initial={false} mode="wait">
-                        {selectedCode === code && (
-                          <motion.div
-                            layoutId={`transition-background-${highlightId}`}
-                            data-slot="motion-highlight"
-                            style={{ position: "absolute", zIndex: 0 }}
-                            className="absolute z-0 inset-0 rounded-none shadow-none bg-transparent after:content-[''] after:absolute after:inset-x-0 after:h-0.5 after:bottom-0 dark:after:bg-white after:bg-black after:rounded-t-full"
-                            transition={highlightTransition}
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{
-                              opacity: 0,
-                              transition: {
-                                ...highlightTransition,
-                                delay: (highlightTransition.delay ?? 0) + 0.2,
-                              },
-                            }}
-                            data-active={
-                              selectedCode === code ? "true" : "false"
+                      {icon && (
+                        <span className="[&_svg]:size-3.5 [&_svg]:shrink-0">
+                          {icon}
+                        </span>
+                      )}
+                      <span>{key}</span>
+
+                      <AnimatePresence initial={false}>
+                        {isActive && (
+                          <motion.span
+                            layoutId={`tab-underline-${uid}`}
+                            aria-hidden="true"
+                            className="absolute inset-x-0 bottom-0 h-0.5 rounded-t-full bg-zinc-950 dark:bg-white"
+                            transition={
+                              reduced
+                                ? { duration: 0 }
+                                : {
+                                    type: "spring",
+                                    stiffness: 300,
+                                    damping: 30,
+                                  }
                             }
-                            aria-selected={selectedCode === code}
-                            data-disabled={false}
-                            data-value={code}
-                            data-highlight="true"
                           />
                         )}
                       </AnimatePresence>
-                      <div
-                        data-slot="motion-highlight-item"
-                        style={{ position: "relative", zIndex: 1 }}
-                        className="flex items-center justify-center"
-                        data-active={selectedCode === code ? "true" : "false"}
-                        aria-selected={selectedCode === code}
-                        data-disabled={false}
-                        data-value={code}
-                        data-highlight="true"
-                      >
-                        <motion.button
-                          type="button"
-                          data-slot="tabs-trigger"
-                          role="tab"
-                          onClick={() => handleValueChange(code)}
-                          data-state={
-                            selectedCode === code ? "active" : "inactive"
-                          }
-                          className="text-zinc-500 dark:text-zinc-400 h-full text-sm font-medium data-[state=active]:text-zinc-950 dark:data-[state=active]:text-white px-0 flex items-center gap-1.5"
-                        >
-                          {((typeof codes[code] === "object" &&
-                            codes[code].icon) ||
-                            icons?.[code]) && (
-                            <span className="[&_svg]:size-3.5 [&_svg]:shrink-0">
-                              {(typeof codes[code] === "object" &&
-                                codes[code].icon) ||
-                                icons?.[code]}
-                            </span>
-                          )}
-                          <span>{code}</span>
-                        </motion.button>
-                      </div>
-                    </div>
-                  ))}
+                    </button>
+                  );
+                })}
               </div>
             )}
 
-            {copyButton && highlightedCodes && (
-              <CopyButton
-                content={getEntryCode(codes[selectedCode])}
-                size="xs"
-                variant="ghost"
-                className="-me-2.5 bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
-                onCopiedChange={onCopiedChange}
-              />
+            {copyButton && activeEntry !== undefined && (
+              <div
+                className={cn(
+                  "flex shrink-0 items-center pl-2 pr-2",
+                  !showFileNames && "ml-auto",
+                )}
+              >
+                <CopyButton
+                  content={getEntryCode(activeEntry)}
+                  size="xs"
+                  variant="ghost"
+                  className="bg-transparent hover:bg-black/5 dark:hover:bg-white/10"
+                  onCopiedChange={onCopiedChange}
+                />
+              </div>
             )}
           </div>
         )}
@@ -430,25 +455,24 @@ function CodeTabs({
         <TabsContents
           data-slot="install-tabs-contents"
           fillHeight={fillHeight}
-          className={fillHeight ? "flex-1 min-h-0" : undefined}
+          className={fillHeight ? "min-h-0 flex-1" : undefined}
         >
-          {highlightedCodes &&
-            Object.entries(highlightedCodes).map(([code, val]) => (
-              <TabsContent
-                data-slot="install-tabs-content"
-                key={code}
-                className={cn("w-full", fillHeight && "h-full")}
-                value={code}
-              >
-                <div
-                  className={cn(
-                    "w-full text-sm overflow-auto flex p-4 [&>pre,_&_code]:!bg-transparent [&_code_.line]:!px-0 [&>pre,_&_code]:[background:transparent_!important] [&>pre,_&_code]:border-none [&_code]:!text-[13px]",
-                    fillHeight ? "h-full items-start" : "items-center",
-                  )}
-                  dangerouslySetInnerHTML={{ __html: val }}
-                />
-              </TabsContent>
-            ))}
+          {keys.map((key, index) => (
+            <TabsContent
+              data-slot="install-tabs-content"
+              key={key}
+              id={`${uid}-panel-${index}`}
+              aria-labelledby={`${uid}-tab-${index}`}
+              className={cn("w-full", fillHeight && "h-full")}
+              value={key}
+            >
+              <CodePane
+                html={highlighted?.[key]}
+                code={getEntryCode(codes[key]!)}
+                fillHeight={fillHeight}
+              />
+            </TabsContent>
+          ))}
         </TabsContents>
       </div>
     </TabsContext.Provider>

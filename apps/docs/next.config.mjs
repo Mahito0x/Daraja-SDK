@@ -5,7 +5,7 @@ const withMDX = createMDX();
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
-  allowedDevOrigins: ["192.168.0.105"],
+  allowedDevOrigins: ["192.168.0.100"],
   images: {
     remotePatterns: [
       {
@@ -29,7 +29,7 @@ const config = {
   async headers() {
     return [
       {
-        source: "/:path*",
+        source: "/((?!safi).*)",
         headers: [
           {
             key: "X-Content-Type-Options",
@@ -50,6 +50,26 @@ const config = {
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=()",
+          },
+        ],
+      },
+      {
+        source: "/safi",
+        headers: [
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+        ],
+      },
+      {
+        source: "/safi/:path*",
+        headers: [
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'",
           },
         ],
       },

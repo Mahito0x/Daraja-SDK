@@ -86,6 +86,16 @@ console.log(result.CheckoutRequestID);
 
 <Card
   className="relative"
+  icon={<ShieldAlert className="h-4 w-4 text-emerald-500" />}
+  title="C2B Hakikisha"
+  description="Validate account lookups from C2B payments."
+  href="/docs/sdk/endpoints/c2b-hakikisha"
+>
+  <EndpointStatusBadge status="working" />
+</Card>
+
+<Card
+  className="relative"
   icon={<Wallet className="h-4 w-4 text-emerald-500" />}
   title="B2C Account Top Up"
   description="Move funds from your MMF/Working account into a B2C shortcode's utility account."
